@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "markdown-it-py[plugins]>=4.4.0",
-    "pytest>=9.2.0",
+    "pytest>=9.1.1",
     "typesafe-sdk>=0.7.6",
 ]
 
