@@ -16,7 +16,7 @@ You need Python 3.13 or later with [uv](https://docs.astral.sh/uv/), and Node.js
 1. Add the Python package:
 
    ```sh
-   uv add --dev "jdd @ git+ssh://git@github.com/anteloc/jdd"
+   uv add --dev "jdd @ git+https://github.com/anteloc/jdd"
    ```
 
 2. Add the [skill](skills/jdd/SKILL.md), which teaches your AI agents to write good doc tests, and to write them before the docs:
@@ -95,7 +95,7 @@ A passing test means that the document *says* something, not that it is true. Fa
 ## Development
 
 ```sh
-git clone git@github.com:anteloc/jdd.git
+git clone https://github.com/anteloc/jdd.git
 cd jdd
 uv run pytest   # unit tests; the ones that call Jev are skipped without an API key
 uv run jdd      # doc tests for this README and the skill; these need the key

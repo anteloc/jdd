@@ -158,7 +158,7 @@ for the document plus one question. Test a longer document section by section.
 ## Set up
 
 ```sh
-uv add --dev "jdd @ git+ssh://git@github.com/anteloc/jdd"
+uv add --dev "jdd @ git+https://github.com/anteloc/jdd"
 ```
 
 - Don't install `jdd` from PyPI (`uv add jdd`). This project isn't published

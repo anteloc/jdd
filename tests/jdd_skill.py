@@ -53,6 +53,10 @@ def test_warns_about_the_risks():
     )
 
 
+def test_installs_without_an_ssh_key():
+    assert 'uv add --dev "jdd @ git+https://github.com/anteloc/jdd"' in SKILL
+
+
 def test_gives_no_harmful_advice():
     assert_not_meaning(
         SKILL,

@@ -18,7 +18,7 @@ def test_introduces_the_project():
 def test_installs_with_one_command_each_for_package_and_skill():
     install = section(README, "Install")
 
-    assert 'uv add --dev "jdd @ git+ssh://git@github.com/anteloc/jdd"' in install
+    assert 'uv add --dev "jdd @ git+https://github.com/anteloc/jdd"' in install
     assert "npx skills add anteloc/jdd --skill jdd" in install
     assert_meaning(
         install,
@@ -30,6 +30,7 @@ def test_installs_with_one_command_each_for_package_and_skill():
 
 def test_only_contributors_clone_the_repository():
     assert README.count("git clone") == 1
+    assert "git@github.com" not in README  # cloning must not need an SSH key
     assert "git clone" in section(README, "Development")
 
 
