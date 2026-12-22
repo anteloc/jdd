@@ -1,5 +1,5 @@
 def main():
-    print("Hello from tool-skill-template!")
+    print("Hello from jdd!")
 
 
 if __name__ == "__main__":
