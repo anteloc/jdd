@@ -30,6 +30,8 @@ flowchart LR
     a4@{ animate: true }
     a5@{ animate: true }
     a6@{ animate: true }
+    linkStyle 4 stroke:red
+    linkStyle 5 stroke:green
 ```
 
 ## Why this?
