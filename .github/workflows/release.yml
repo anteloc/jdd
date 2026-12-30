@@ -1,0 +1,41 @@
+# Release = push a version tag on a master commit:
+#   git tag v0.1.0 && git push origin v0.1.0
+# Tests run, then the wheel (version taken from the tag) is attached to the GitHub release of
+# that tag (created if it doesn't exist).
+# A release candidate (v0.1.0rc1) can be on any branch, and becomes a GitHub pre-release.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # full history and tags: setuptools-scm reads the version from the tag
+      - name: The tag must be on master
+        if: ${{ !contains(github.ref_name, 'rc') }}
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/master
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - run: uv sync --locked
+      - run: uv run pytest  # tests that call Jev skip without an API key
+      - run: uv build --wheel
+      - name: The wheel's version must match the tag
+        run: test -f "dist/jdd-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+      - name: Upload the wheel to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ contains(github.ref_name, 'rc') }}
+        run: |
+          wheel=$(basename dist/*.whl)
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$wheel"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --prerelease="$PRERELEASE" --generate-notes \
+              --notes "Install: \`uv add --dev \"jdd @ $url\"\`"
+          gh release upload "$GITHUB_REF_NAME" dist/*.whl --clobber

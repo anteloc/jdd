@@ -1,8 +1,10 @@
 [project]
 name = "jdd"
-version = "0.1.0"
-description = "Add your description here"
+# The version is the git tag (v0.1.0 -> 0.1.0), via setuptools-scm.
+dynamic = ["version"]
+description = "Unit tests for what your docs mean, judged by Jev"
 readme = "README.md"
+license-files = ["LICENSE", "CC-BY-SA-4.0"]
 requires-python = ">=3.13"
 dependencies = [
     "markdown-it-py[plugins]>=4.4.0",
@@ -14,8 +16,10 @@ dependencies = [
 jdd = "jdd.cli:main"
 
 [build-system]
-requires = ["uv_build>=0.9.3,<0.10.0"]
-build-backend = "uv_build"
+requires = ["setuptools>=77", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools_scm]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
