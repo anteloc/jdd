@@ -97,3 +97,11 @@ def test_does_not_mislead():
         Noul(instructions="Does the document say that JDD can be installed from PyPI?"),
         Noul(instructions="Does the document claim that a passing doc test proves that a document is true?"),
     )
+
+
+def test_explains_how_to_keep_documents_out_of_the_tests():
+    assert_meaning(
+        section(README, "Excluding documents"),
+        Noul(instructions="Does the document explain how to tell AI agents which documents they may test?"),
+        Noul(instructions="Does the document show an example of such an instruction?"),
+    )

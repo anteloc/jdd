@@ -4,8 +4,8 @@
 
 About **JDD:**
 - Provides a **skill** for agents to **write their own documentation tests.**
-- Uses **Jev** under the hood to verify **assertions about documents**.
-- It's **pytest-compatible.**
+- Uses **[TypeSafe's Jev](https://typesafe.ai/)** under the hood to verify **assertions about documents**.
+- It's **[pytest](https://docs.pytest.org/en/stable/)-compatible.**
 
 #### How agents use it
 
@@ -14,16 +14,22 @@ It's very similar to **TDD**, actually:
 2. Writes a **test file** stating the **expected contents** for the document.
 3. Executes the test to ensure it **fails**.
 4. **Adds** and **modifies content** in the document until tests **pass**.
-5. ... and back to writing more tests.
+5. ... and back to creating more documents and writing more tests.
 
 ```mermaid
 flowchart LR
-    create["Create an empty document"] --> write["Write a test file stating the expected contents for the document"]
-    write --> fail["Run it and see it fail"]
-    fail --> edit["Add or modify content"]
-    edit --> pass{"Do the tests pass?"}
-    pass -- No --> edit
-    pass -- "Yes: write more tests" --> write
+    create["Create an empty document"] a1@--> write["Write a test file stating the expected contents for the document"]
+    write a2@--> fail["Run it and see it fail"]
+    fail a3@--> edit["Add or modify content"]
+    edit a4@--> pass{"Do the tests pass?"}
+    pass a5@-- No --> edit
+    pass a6@-- "Yes: create more documents, write more tests" --> write
+    a1@{ animate: true }
+    a2@{ animate: true }
+    a3@{ animate: true }
+    a4@{ animate: true }
+    a5@{ animate: true }
+    a6@{ animate: true }
 ```
 
 ## Why this?
@@ -32,7 +38,7 @@ When agents generate both **code** and **tests**, they gain the ability to **sel
 
 However, even when agents can produce **considerable amounts** of documents, I found no easy way to **reliably** make them **self-correct** those, or even to **partially guarantee** that they would contain **the right information**.
 
-This project was created with the main goal of giving agents tooling to **close the loop**, making possible for them to **iteratively test** and **fix** by themselves the documentation they produce, same as they do with code.
+This project was created with the main goal of giving agents tooling to **close the loop**, making possible for them to **iteratively test** and **fix by themselves** the documentation they produce, same as they do with code.
 
 ## Install
 
@@ -103,7 +109,7 @@ Then it will run **all** doc tests:
 uv run jdd
 ```
 
-If the guide never says e.g. how to uninstall Acme, the test **fails** and names the gap, showing Jev's **expected threshold** to consider that the test passes:
+If the guide never says e.g. how to uninstall Acme, the test **fails** and names the gap, showing Jev's **expected threshold** to consider that the test passes, and also the **actual score** it got:
 
 ```
 E       AssertionError: Document does not have the expected meaning
@@ -138,6 +144,18 @@ Pass `threshold=` to change that.
 
 A **passing test** means that the **document *says* something**, **not that it is *true***. 
 
+## Excluding documents
+
+To prevent agents from blindly testing every document they find or write, list the ones they **may** test in your `AGENTS.md` (or `CLAUDE.md`):
+
+```markdown
+## Doc tests
+
+Write JDD tests **only** for `README.md` and `docs/`.
+Never test any other document, and never send one to Jev unless requested.
+If in doubt, ask first.
+```
+
 ## Development
 
 ```sh
@@ -147,7 +165,7 @@ uv run pytest   # unit tests; the ones that call Jev are skipped without an API 
 uv run jdd      # doc tests for this README and the skill; these need the key
 ```
 
-`jdd` is pytest limited to `jdd_*.py` files, so it takes the same arguments.
+`jdd` is **pytest** limited to `jdd_*.py` files, so it takes the same arguments.
 
 ## License
 
