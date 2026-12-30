@@ -11,10 +11,20 @@ About **JDD:**
 
 It's very similar to **TDD**, actually:
 1. Agent creates an **empty** document.
-2. Writes a **test file** stating the **expected contents** for it.
+2. Writes a **test file** stating the **expected contents** for the document.
 3. Executes the test to ensure it **fails**.
 4. **Adds** and **modifies content** in the document until tests **pass**.
 5. ... and back to writing more tests.
+
+```mermaid
+flowchart LR
+    create["Create an empty document"] --> write["Write a test file stating the expected contents for the document"]
+    write --> fail["Run it and see it fail"]
+    fail --> edit["Add or modify content"]
+    edit --> pass{"Do the tests pass?"}
+    pass -- No --> edit
+    pass -- "Yes: write more tests" --> write
+```
 
 ## Why this?
 

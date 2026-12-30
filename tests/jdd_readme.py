@@ -22,6 +22,18 @@ def test_is_written_for_humans_who_work_with_agents():
     )
 
 
+def test_flowchart_shows_the_loop_that_agents_follow():
+    flowchart = section(README, "How agents use it").partition("```mermaid")[2]
+
+    assert_meaning(
+        flowchart,
+        Noul(instructions="Does the flowchart start with creating an empty document?"),
+        Noul(instructions="Does the flowchart show a test failing before content is added to the document?"),
+        Noul(instructions="Does the flowchart go back to changing the document while the tests don't pass?"),
+        Noul(instructions="Does the flowchart go back to writing tests once the tests pass?"),
+    )
+
+
 def test_installs_the_same_release_of_package_and_skill():
     install = section(README, "Install")
     wheel = f"https://github.com/anteloc/jdd/releases/download/v{VERSION}/jdd-{VERSION}-py3-none-any.whl"
