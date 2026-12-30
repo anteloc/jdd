@@ -49,12 +49,16 @@ def test_warns_about_the_risks():
     assert_meaning(
         SKILL,
         Noul(instructions="Does the document warn that tested documents are sent to an external API?"),
-        Noul(instructions="Does the document warn against installing `jdd` from PyPI?"),
     )
 
 
-def test_installs_without_an_ssh_key():
-    assert 'uv add --dev "jdd @ git+https://github.com/anteloc/jdd"' in SKILL
+def test_leaves_installing_to_the_user():
+    assert "uv add" not in SKILL
+    assert "pip install" not in SKILL
+    assert_meaning(
+        SKILL,
+        Noul(instructions="Does the document tell the reader to ask the user for help if the `jdd` command is missing?"),
+    )
 
 
 def test_gives_no_harmful_advice():
