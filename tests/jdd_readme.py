@@ -4,25 +4,36 @@ from jdd import assert_meaning, assert_not_meaning, section
 from typesafe_sdk import Noul
 
 README = (Path(__file__).parents[1] / "README.md").read_text()
+VERSION = "0.5.0"  # the release that the README installs
 
 
 def test_introduces_the_project():
     assert_meaning(
         README,
         Noul(instructions="Does the document explain what problem JDD solves?"),
-        Noul(instructions="Does the document explain what Jev is?"),
-        Noul(instructions="Does the document say that the project is at an early stage?"),
+        Noul(instructions="Does the document explain what the skill is for?"),
     )
 
 
-def test_installs_with_one_command_each_for_package_and_skill():
-    install = section(README, "Install")
+def test_is_written_for_humans_who_work_with_agents():
+    assert_meaning(
+        README,
+        Noul(instructions="Does the document tell the reader to ask their AI agent to write documentation?"),
+    )
 
-    assert 'uv add --dev "jdd @ git+https://github.com/anteloc/jdd"' in install
-    assert "npx skills add anteloc/jdd --skill jdd" in install
+
+def test_installs_the_same_release_of_package_and_skill():
+    install = section(README, "Install")
+    wheel = f"https://github.com/anteloc/jdd/releases/download/v{VERSION}/jdd-{VERSION}-py3-none-any.whl"
+    skill = f"https://raw.githubusercontent.com/anteloc/jdd/v{VERSION}/skills/jdd/SKILL.md"
+
+    assert f'uv add --dev "jdd @ {wheel}"' in install
+    assert f'pip install "jdd @ {wheel}"' in install
+    assert f'npx skills add "anteloc/jdd#v{VERSION}" --skill jdd' in install
+    assert f"curl -fsSL --create-dirs -o .agents/skills/jdd/SKILL.md {skill}" in install
+    assert "ln -sfn ../../.agents/skills/jdd .claude/skills/jdd" in install
     assert_meaning(
         install,
-        Noul(instructions="Does the document explain what the skill is for?"),
         Noul(instructions="Does the document say which Python version is needed?"),
         Noul(instructions="Does the document say where to get an API key?"),
     )
@@ -72,6 +83,5 @@ def test_does_not_mislead():
     assert_not_meaning(
         README,
         Noul(instructions="Does the document say that JDD can be installed from PyPI?"),
-        Noul(instructions="Is the document addressed to AI agents instead of human developers?"),
         Noul(instructions="Does the document claim that a passing doc test proves that a document is true?"),
     )

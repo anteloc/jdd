@@ -1,31 +1,61 @@
-# JDD: Jev Driven Docs
+# JDD: Jev Driven Documents
 
-Unit tests for what your docs *mean*.
+**JDD** is **TDD for agentic-generated Markdown documents** like e.g. **README.md**, **AGENTS.md**, **SKILL.md**, etc.
 
-AI agents check their own code by running tests, but nothing tells them whether the docs they write say what they should. JDD fills that gap with TDD for documentation: you state what a document should mean, watch the test fail, and then you or your agent write until it passes.
+About **JDD:**
+- Provides a **skill** for agents to **write their own documentation tests.**
+- Uses **Jev** under the hood to verify **assertions about documents**.
+- It's **pytest-compatible.**
 
-The judge is [Jev](https://docs.typesafe.ai), a model by TypeSafe that answers yes/no questions with a probability instead of generated text. JDD wraps it in a few assertions for [pytest](https://docs.pytest.org).
+#### How agents use it
 
-> [!NOTE]
-> JDD is an early proof of concept, so expect its API to change.
+It's very similar to **TDD**, actually:
+1. Agent creates an **empty** document.
+2. Writes a **test file** stating the **expected contents** for it.
+3. Executes the test to ensure it **fails**.
+4. **Adds** and **modifies content** in the document until tests **pass**.
+5. ... and back to writing more tests.
+
+## Why this?
+
+When agents generate both **code** and **tests**, they gain the ability to **self-correct** code by getting feedback from **failed assertions** reported by test executions.
+
+However, even when agents can produce **considerable amounts** of documents, I found no easy way to **reliably** make them **self-correct** those, or even to **partially guarantee** that they would contain **the right information**.
+
+This project was created with the main goal of giving agents tooling to **close the loop**, making possible for them to **iteratively test** and **fix** by themselves the documentation they produce, same as they do with code.
 
 ## Install
 
-You need Python 3.13 or later with [uv](https://docs.astral.sh/uv/), and Node.js 22.20 or later for the skill. Run these in your project:
+You need Python 3.13 or later with [**uv**](https://docs.astral.sh/uv/), and (optionally) Node.js 22.20 or later and **npx** for installing the skill. 
+
+Run these in your project:
 
 1. Add the Python package:
 
    ```sh
-   uv add --dev "jdd @ git+https://github.com/anteloc/jdd"
+	# with uv
+   uv add --dev "jdd @ https://github.com/anteloc/jdd/releases/download/v0.5.0/jdd-0.5.0-py3-none-any.whl"
+   
+   # or pip
+   pip install "jdd @ https://github.com/anteloc/jdd/releases/download/v0.5.0/jdd-0.5.0-py3-none-any.whl"
    ```
 
-2. Add the [skill](skills/jdd/SKILL.md), which teaches your AI agents to write good doc tests, and to write them before the docs:
+2. Add the required [JDD skill](skills/jdd/SKILL.md):
 
-   ```sh
-   npx skills add anteloc/jdd --skill jdd
-   ```
+With **npx**:
 
-3. Set your API key, which you get from the [TypeSafe console](https://console.typesafe.ai/keys):
+```sh
+npx skills add "anteloc/jdd#v0.5.0" --skill jdd
+```
+
+Another way:
+
+```sh
+curl -fsSL --create-dirs -o .agents/skills/jdd/SKILL.md https://raw.githubusercontent.com/anteloc/jdd/v0.5.0/skills/jdd/SKILL.md && \
+mkdir -p .claude/skills && ln -sfn ../../.agents/skills/jdd .claude/skills/jdd
+```
+
+3. Get your [API key for Jev](https://console.typesafe.ai/keys), and then export the following env var:
 
    ```sh
    export TYPESAFE_API_KEY="your-key"
@@ -33,11 +63,11 @@ You need Python 3.13 or later with [uv](https://docs.astral.sh/uv/), and Node.js
 
 ## Quick start
 
-With the skill installed, ask your agent for docs as usual:
+As an example, with the skill installed, ask your agent for docs as usual:
 
 > Write an install guide for this project, using JDD.
 
-To write a doc test yourself, say what the document should mean in a file named `jdd_*.py`. A `Noul` is Jev's name for a yes/no question:
+The agent will start by creating a `jdd_*.py`  test file similar to this one:
 
 ```python
 # tests/jdd_install.py
@@ -57,13 +87,13 @@ def test_covers_the_whole_lifecycle():
     )
 ```
 
-Then run your doc tests:
+Then it will run **all** doc tests:
 
 ```sh
 uv run jdd
 ```
 
-If the guide never says how to uninstall Acme, the test fails and names the gap:
+If the guide never says e.g. how to uninstall Acme, the test **fails** and names the gap, showing Jev's **expected threshold** to consider that the test passes:
 
 ```
 E       AssertionError: Document does not have the expected meaning
@@ -72,25 +102,31 @@ E         expected:  >= 0.7
 E         actual:    0.01 (jev-1.14.0)
 ```
 
-Add the missing instructions to the guide, and the test passes.
+And the agent will **add** the **missing instructions** to the guide, and test again, until the test passes.
 
 > [!IMPORTANT]
-> Each test sends the text it checks to TypeSafe's API. Don't test documents that you can't share with a third party.
+> Each test sends the text it checks to **TypeSafe's API**. Don't test documents that you **can't share** with a third party!
 
-## What you can check
+## What the agent can check
 
-| To check that | Use |
-| --- | --- |
-| a document says something | `assert_meaning(GUIDE, question)` |
-| a document does *not* say something | `assert_not_meaning(GUIDE, question)` |
-| one section says something | `assert_meaning(section(GUIDE, "Install", "macOS"), question)` |
-| a section exists | `section(GUIDE, "Install", "macOS")` |
+| To check that                       | Use                                                            |
+| ----------------------------------- | -------------------------------------------------------------- |
+| a document says something           | `assert_meaning(GUIDE, question)`                              |
+| a document does *not* say something | `assert_not_meaning(GUIDE, question)`                          |
+| one Markdown section says something | `assert_meaning(section(GUIDE, "Install", "macOS"), question)` |
+| a Markdown section exists           | `section(GUIDE, "Install", "macOS")`                           |
 
-`section` works on Markdown headings. For other text, `lines(GUIDE, 10, 20)` takes a range of lines, and `span(GUIDE, (10, 5), (12, 30))` goes from one line and character to another.
+Alternatively to `section`, for testing **text ranges** in a document, use:
+- `lines(GUIDE, 10, 20)`: takes a range of full lines.
+- `span(GUIDE, (10, 5), (12, 30))`: goes from one line and character to another.
 
-By default, `assert_meaning` needs a probability of at least 0.7, and `assert_not_meaning` at most 0.3. Pass `threshold=` to change that.
+By default, `assert_meaning` needs for Jev to return a **score** of at least **0.7** for the given text.
 
-A passing test means that the document *says* something, not that it is true. Facts still need a human eye.
+For `assert_not_meaning` , however, at most **0.3** is required.
+
+Pass `threshold=` to change that.
+
+A **passing test** means that the **document *says* something**, **not that it is *true***. 
 
 ## Development
 
